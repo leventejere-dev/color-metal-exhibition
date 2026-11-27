@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { MODELS, isJoined, modelById, tableState, useStore, type Config, type ModelId, type ViewPreset } from '../store'
 import { CHURCH_SIZE } from '../models/church'
 import { MANOR_SIZE } from '../models/manor'
 import { STADIUM_SIZE } from '../models/stadium'
 import { GARAGE_SIZE } from '../models/garage'
 import { MODEL_LENGTH } from '../models/common'
-import { moduleOf } from '../scene/layout'
+import { PYLON, moduleOf } from '../scene/layout'
 
 const LOGO = `${import.meta.env.BASE_URL}color-metal-logo.svg`
 const SCALES: Record<ModelId, number> = {
@@ -68,6 +68,8 @@ function showView(v: ViewPreset) {
     if (st.detail !== 'connections') st.setDetail('connections')
   } else if (v === 'construction') {
     if (st.detail !== 'construction') st.setDetail('construction')
+  } else if (v === 'pylon') {
+    if (!st.pylon) st.setPylon(true)
   }
   st.goTo(v)
 }
@@ -215,14 +217,20 @@ function DetailLegend() {
           <div className="kicker">Csatlakozási koncepció</div>
           <h2>A csap igazít, a zár összehúz, az agy rögzít</h2>
           <ol className="steps">
-            <li>A modulokat a padlón álló központi tengelylap köré gurítjuk; a görgők szabadon elfordulnak.</li>
+            <li>A modulokat a padlón álló központi talplemez (és a benne álló logóoszlop) köré gurítjuk; a görgők szabadon elfordulnak.</li>
             <li>Csatlakozásonként két kúpos illesztőcsap ül be a szomszéd oldallap sárgaréz perselyeibe.</li>
             <li>
               Az asztallap széle alatti negyedfordulatos excenteres zár húzza össze a fugát. Kívülről, imbuszkulccsal nyitható a fugacsíkon keresztül,
               így az utolsó modul is bekapcsolható.
             </li>
-            <li>A sárgaréz központi agy a négy csúcskivágásba ereszkedik, és összefogja a belső sarkokat.</li>
-            <li>Végül a kerületi görgők fékjét rögzítjük. Szétszedés: az agy kiemelése, a zárak oldása, a fékek oldása, szétgurítás.</li>
+            <li>
+              A sárgaréz központi agy két félgyűrűből áll: a négy csúcskivágásba ereszkedik, körbezárja a logóoszlop rúdját, és összefogja a belső
+              sarkokat.
+            </li>
+            <li>
+              Végül a kerületi görgők fékjét rögzítjük. Szétszedés: az agy kiemelése és szétnyitása, a zárak oldása, a fékek oldása, szétgurítás — a
+              logóoszlop közben a helyén marad.
+            </li>
           </ol>
           <p className="fine">Szerkezeti kapcsolatra nem használunk mágnest. Vizualizációs koncepció — a vasalatok típusa és mérete tervezést igényel.</p>
         </>
@@ -266,9 +274,22 @@ const LAYOUTS: { id: Config; label: string }[] = [
   { id: 'single', label: 'Egyetlen különálló modul' },
 ]
 
-function Popup({ label, children, active }: { label: string; children: (close: () => void) => ReactNode; active?: boolean }) {
+function Popup({ label, children, active, wide }: { label: ReactNode; children: (close: () => void) => ReactNode; active?: boolean; wide?: boolean }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  // keep the opened menu inside the viewport (buttons near the screen edge, wrapped bars on phones)
+  useLayoutEffect(() => {
+    const el = menu.current
+    if (!open || !el) return
+    el.style.marginLeft = '0px'
+    const r = el.getBoundingClientRect()
+    const pad = 8
+    let d = 0
+    if (r.right > window.innerWidth - pad) d = window.innerWidth - pad - r.right
+    if (r.left + d < pad) d = pad - r.left
+    el.style.marginLeft = `${d}px`
+  }, [open])
   useEffect(() => {
     if (!open) return
     const close = (e: PointerEvent) => {
@@ -283,11 +304,86 @@ function Popup({ label, children, active }: { label: string; children: (close: (
         {label} <span className="caret">▴</span>
       </button>
       {open && (
-        <div className="menu panel" role="menu">
+        <div ref={menu} className={`menu panel ${wide ? 'wide' : ''}`} role="menu">
           {children(() => setOpen(false))}
         </div>
       )}
     </div>
+  )
+}
+
+function PylonMenu() {
+  const pylon = useStore((s) => s.pylon)
+  const signHeight = useStore((s) => s.signHeight)
+  const signLit = useStore((s) => s.signLit)
+  const st = useStore.getState()
+  return (
+    <Popup
+      wide
+      label={
+        <>
+          <span className="lbl-lg">Logóoszlop</span>
+          <span className="lbl-sm">Logó</span>
+        </>
+      }
+    >
+      {(close) => (
+        <>
+          <div className="menu-kicker">COLOR METAL logóoszlop</div>
+          <div className="menu-row">
+            <span>Oszlop</span>
+            <div className="seg small" role="radiogroup" aria-label="Logóoszlop">
+              <button className={pylon ? 'on' : ''} onClick={() => st.setPylon(true)} role="radio" aria-checked={pylon}>
+                Betéve
+              </button>
+              <button className={pylon ? '' : 'on'} onClick={() => st.setPylon(false)} role="radio" aria-checked={!pylon}>
+                Kivéve
+              </button>
+            </div>
+          </div>
+          <div className={`menu-row ${pylon ? '' : 'off'}`}>
+            <span>Világítás</span>
+            <div className="seg small" role="radiogroup" aria-label="A logótábla világítása">
+              <button className={signLit ? 'on' : ''} disabled={!pylon} onClick={() => st.setSignLit(true)} role="radio" aria-checked={signLit}>
+                Be
+              </button>
+              <button className={signLit ? '' : 'on'} disabled={!pylon} onClick={() => st.setSignLit(false)} role="radio" aria-checked={!signLit}>
+                Ki
+              </button>
+            </div>
+          </div>
+          <label className={`menu-range ${pylon ? '' : 'off'}`}>
+            <span>
+              Tábla felső éle <b>{hu(signHeight + PYLON.sign.h)} m</b>
+            </span>
+            <input
+              type="range"
+              min={Math.round(PYLON.signMin * 100)}
+              max={Math.round(PYLON.signMax * 100)}
+              step={5}
+              value={Math.round(signHeight * 100)}
+              disabled={!pylon}
+              onChange={(e) => useStore.getState().setSignHeight(Number(e.target.value) / 100)}
+              aria-label="A logótábla magassága"
+            />
+          </label>
+          <hr />
+          <button
+            role="menuitem"
+            onClick={() => {
+              showView('pylon')
+              close()
+            }}
+          >
+            Nézet messziről (≈ 10 m)
+          </button>
+          <p className="menu-note">
+            Vékony sárgaréz rúd a padlón álló talplemezben, az asztal közepén, az osztott agyon át. A háromoldalú, belülről világító tábla
+            teleszkóposan állítható, és szétgurított moduloknál is a helyén marad. Egyben kiemelhető.
+          </p>
+        </>
+      )}
+    </Popup>
   )
 }
 
@@ -351,6 +447,7 @@ function FurnitureBar() {
       <button className={`btn ${detail === 'construction' ? 'on' : ''}`} onClick={() => setDetail('construction')} aria-pressed={detail === 'construction'}>
         Szerkezet
       </button>
+      <PylonMenu />
     </div>
   )
 }
@@ -365,6 +462,7 @@ const VIEWS: ({ id: ViewPreset; label: string } | null)[] = [
   { id: 'casters', label: 'Görgő részlet' },
   { id: 'connection', label: 'Modulcsatlakozás részlet' },
   { id: 'construction', label: 'Könnyűszerkezet' },
+  { id: 'pylon', label: 'Logóoszlop messziről' },
   null,
   { id: 'front', label: 'Elölnézet' },
   { id: 'stadium', label: 'Stadion közelről' },
@@ -557,18 +655,43 @@ function About() {
                   <li>Modulonként négy Ø 50 mm-es forgó görgő a lábazati fülkékben, ebből három fékes</li>
                   <li>Csatlakozás: fugánként két illesztőcsap és egy excenteres zár, középen rögzítő agy</li>
                   <li>Makettek: leghosszabb oldal ≈ {hu(MODEL_LENGTH)} m, mindegyik teljesen a saját negyedén belül</li>
+                  <li>
+                    Logóoszlop: Ø 32 / 25 mm-es sárgaréz rúd, háromoldalú világító tábla ({hu(PYLON.sign.side)} × {hu(PYLON.sign.h)} m oldalanként), felső
+                    éle {hu(PYLON.signMin + PYLON.sign.h)}–{hu(PYLON.signMax + PYLON.sign.h)} m között állítható
+                  </li>
                 </ul>
               </div>
               <div>
                 <div className="kicker">Kézi forgatás — a választott megoldás</div>
                 <ul>
                   <li>
-                    <b>Választott:</b> az összekapcsolt modulok együtt fordulnak egy padlón álló tengelylap körül; a központi agy a tengelycsapra ül, a forgó
-                    görgők követik. Befékezve az installáció áll.
+                    <b>Választott:</b> az összekapcsolt modulok együtt fordulnak egy padlón álló tengelylap körül; a központi agy a tengelyre — betett
+                    logóoszlopnál magára a rézrúdra — ül, a forgó görgők követik. A logótábla közben áll. Befékezve az installáció áll.
                   </li>
                   <li>Modulonként forgó makettalap: elvetve — a kastély és a parkolóház talpa nagyobb kört súrol, mint amennyi egy negyedkörön elfér.</li>
                   <li>Szegmentált forgó asztallap: elvetve — a lap nem csúszhat át szétválasztott modulokon.</li>
                   <li>Forgatni ezért csak akkor lehet, ha mind a négy modul össze van kapcsolva.</li>
+                </ul>
+              </div>
+            </div>
+            <div className="about-grid single">
+              <div>
+                <div className="kicker">COLOR METAL logóoszlop</div>
+                <ul>
+                  <li>
+                    Cél: a stand messziről is felismerhető legyen. A háromszög alakú, belülről LED-del világító tábla mindhárom oldalán ott a COLOR METAL
+                    logó, így minden irányból olvasható.
+                  </li>
+                  <li>
+                    Rögzítés: a vékony sárgaréz rúd a padlón álló acél talplemez hüvelyébe ül, és az asztal közepén, az osztott központi agyon halad át.
+                    Fölötte menetes toldás (itt szedhető szét), feljebb szorítógyűrű: a felső, vékonyabb cső teleszkóposan állítja a tábla magasságát. A
+                    tábla középső hüvellyel ül a rúd tetején.
+                  </li>
+                  <li>
+                    Mozgatható: mivel a padlón áll, a modulok szétgurításakor és minden elrendezésben a helyén marad; az asztal forgatásakor sem fordul el, így
+                    a rúdban futó LED-tápkábelhez nem kell csúszógyűrű. Kiemelve az agy furata és a tengelycsap szabad marad.
+                  </li>
+                  <li>Önálló, asztal nélküli használatnál a talplemez méretét és tömegét billenésvizsgálat alapján kell meghatározni.</li>
                 </ul>
               </div>
             </div>

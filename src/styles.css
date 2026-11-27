@@ -805,11 +805,28 @@ button:focus-visible {
   .hints {
     bottom: 132px;
   }
+  .fbar-label {
+    display: none;
+  }
+  .fbar .btn,
+  .fbar .seg button {
+    padding: 0 11px;
+    letter-spacing: 0.13em;
+  }
+}
+
+@media (max-width: 1380px) {
+  .fbar .lbl-lg {
+    display: none;
+  }
+  .fbar .lbl-sm {
+    display: inline;
+  }
 }
 
 @media (max-width: 1240px) {
-  .fbar-label {
-    display: none;
+  .spread input {
+    width: 90px;
   }
   .fbar .btn,
   .dock .btn {
@@ -984,4 +1001,78 @@ button:focus-visible {
   .about-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------------- logo pylon menu ---------------- */
+.menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.menu-row.off {
+  opacity: 0.4;
+}
+
+.menu .menu-row .seg button {
+  text-align: center;
+  padding: 0 12px;
+  font-size: 9.5px;
+}
+
+.menu.wide {
+  min-width: min(290px, calc(100vw - 24px));
+  max-width: min(320px, calc(100vw - 24px));
+}
+
+.menu-kicker {
+  padding: 8px 12px 4px;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.menu button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.menu-range {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.menu-range b {
+  font-weight: 600;
+  color: #5a4518;
+  margin-left: 4px;
+}
+
+.menu-range input {
+  width: 100%;
+  accent-color: #a8873f;
+}
+
+.menu-range.off {
+  opacity: 0.4;
+}
+
+.menu-note {
+  margin: 2px 0 0;
+  padding: 6px 12px 8px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: normal;
 }

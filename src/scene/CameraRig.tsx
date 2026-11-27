@@ -43,7 +43,16 @@ export function presetLookAt(preset: ViewPreset, aspect: number): number[] {
   const focus = st.focus
   switch (preset) {
     case 'overview':
-      return orbit(0, 1.0, 0, 30 * DEG, 28 * DEG, 6.1 * Math.max(1, 1.1 / aspect))
+      // with the logo pylon in place the frame grows a little so the lit sign stays in view
+      return st.pylon
+        ? orbit(0, 1.08, 0, 30 * DEG, 24 * DEG, 7.6 * Math.max(1, 1.1 / aspect))
+        : orbit(0, 1.0, 0, 30 * DEG, 28 * DEG, 6.1 * Math.max(1, 1.1 / aspect))
+    case 'pylon': {
+      // standing in the aisle, about 10 m away, at eye height
+      const d = Math.min(15, 10 * Math.max(1, 0.95 / aspect))
+      const az = 24 * DEG
+      return [Math.sin(az) * d, 1.65, Math.cos(az) * d, 0, 1.4, 0]
+    }
     case 'top': {
       // frame whatever is on the floor
       const targets = moduleTargets(st)

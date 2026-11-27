@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { PYLON } from './scene/layout'
 
 export type ModelId = 'stadium' | 'church' | 'manor' | 'garage'
 export type Mode = 'orbit' | 'rotate'
@@ -16,6 +17,7 @@ export type ViewPreset =
   | 'casters'
   | 'connection'
   | 'construction'
+  | 'pylon'
   | ModelId
 
 export interface ModelInfo {
@@ -109,6 +111,10 @@ interface State {
   spread: number // 0 = joined … 1 = fully separated (separate-modules mode)
   focus: ModelId // module used for single / semicircle / cutaway views
   detail: Detail
+  /** COLOR METAL logo pylon: inserted, sign height (lower edge, m), lightbox on */
+  pylon: boolean
+  signHeight: number
+  signLit: boolean
   setReady: () => void
   setMode: (m: Mode) => void
   select: (id: ModelId | null) => void
@@ -125,6 +131,9 @@ interface State {
   setSpread: (v: number) => void
   setFocus: (id: ModelId) => void
   setDetail: (d: Detail) => void
+  setPylon: (v: boolean) => void
+  setSignHeight: (v: number) => void
+  setSignLit: (v: boolean) => void
 }
 
 export const useStore = create<State>((set) => ({
@@ -142,6 +151,9 @@ export const useStore = create<State>((set) => ({
   spread: 1,
   focus: 'garage',
   detail: 'none',
+  pylon: true,
+  signHeight: PYLON.signDefault,
+  signLit: true,
   setReady: () => set({ ready: true }),
   setMode: (mode) => set({ mode }),
   select: (selected) => set({ selected }),
@@ -159,6 +171,9 @@ export const useStore = create<State>((set) => ({
   setSpread: (spread) => set({ spread }),
   setFocus: (focus) => set({ focus }),
   setDetail: (detail) => set((s) => ({ detail, mode: detail === 'none' ? s.mode : 'orbit' })),
+  setPylon: (pylon) => set({ pylon }),
+  setSignHeight: (signHeight) => set({ signHeight: Math.min(PYLON.signMax, Math.max(PYLON.signMin, signHeight)) }),
+  setSignLit: (signLit) => set({ signLit }),
 }))
 
 /** True when the four modules are joined (central hub in place, rotation possible). */

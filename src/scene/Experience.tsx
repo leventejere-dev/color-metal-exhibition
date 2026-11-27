@@ -10,6 +10,7 @@ import { CameraRig } from './CameraRig'
 import { Installation } from './Installation'
 import { SLOTS } from './layout'
 import { ModelSlot } from './ModelSlot'
+import { Pylon } from './Pylon'
 import { Studio } from './Studio'
 import { TableRotator } from './TableRotator'
 
@@ -49,6 +50,7 @@ export function Experience({ quality }: { quality: 'high' | 'low' }) {
           return <ModelSlot slot={slot} index={i} build={BUILD[id].build} scale={BUILD[id].scale} mats={materialSet.mats} />
         }}
       />
+      <Pylon />
       <CameraRig />
       <TableRotator />
       <ReadySignal />

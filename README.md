@@ -18,8 +18,17 @@ The previous single-table version is preserved as the git tag **`v1-approved`**.
 - **Four identical 90° modules** (same geometry and construction; only the facet finishes differ). Joined they recreate the round, 12-sided tapered table; each module carries three clad facets, its own quarter tabletop with brass edge lipping on all edges, two finished radial side panels (champagne aluminium composite with a black seal band) and a concave apex notch.
 - **Lightweight construction (concept):** 40 × 40 mm aluminium profile frame (base ring, top ring, posts at every facet edge, bisector rib, braced side frames); aluminium-honeycomb sandwich tabletop; decorative metal as ~1 mm sheet bonded to 4 mm aluminium composite panels hung on rails; hollow body. No weights are stated.
 - **Casters:** four Ø 50 mm swivel casters per module, recessed in niches of the dark toe-kick skirt — three with total-lock brakes on the perimeter (pedals reachable from outside), one plain caster at the apex. The support triangle contains the module's centre of gravity; stability against leaning on the overhanging edge (and any ballast) needs engineering.
-- **Connections:** per joint two conical alignment pins (+45° face) entering brass bushings (−45° face) and one quarter-turn cam latch just below the tabletop edge, operated from outside with a hex key through the joint strip — so the last module can be connected and the first released. A brass central hub drops into the four apex notches and locks the inner corners. No structural magnets.
-- **Manual rotation (chosen solution):** the joined modules turn together about a floor pivot plate; the central hub engages its spigot and the swivel casters follow. Rejected: rotating model bases per module (the manor and garage bases sweep a larger circle than a quarter can hold) and a segmented rotating top (it could not slide over separated modules). Turning is only offered while all four modules are joined.
+- **Connections:** per joint two conical alignment pins (+45° face) entering brass bushings (−45° face) and one quarter-turn cam latch just below the tabletop edge, operated from outside with a hex key through the joint strip — so the last module can be connected and the first released. A split brass central hub (two half rings) drops into the four apex notches, closes around the logo pylon's mast and locks the inner corners. No structural magnets.
+- **Manual rotation (chosen solution):** the joined modules turn together about a floor pivot plate; the central hub engages its spigot — or the logo pylon's mast standing in it — and the swivel casters follow; the logo sign itself stays still. Rejected: rotating model bases per module (the manor and garage bases sweep a larger circle than a quarter can hold) and a segmented rotating top (it could not slide over separated modules). Turning is only offered while all four modules are joined.
+
+## COLOR METAL logo pylon
+
+So the stand can be identified from across the hall, a thin satin-brass mast at the centre carries a **triangular lightbox with the backlit COLOR METAL logo on all three faces** (1.0 × 0.32 m per face; dark faces, brass caps, opal logo in the brand colours, LED light line).
+
+- **Mounting:** the Ø 32 mm brass mast stands in a socket on the low steel floor plate at the centre — the plate the joined table turns about — and passes through the **split central hub** (two half rings that close around it). A screw coupling just above the hub lets the mast come apart; a clamp collar higher up sets the height of the Ø 25 mm telescopic upper tube, so the sign's top edge can be set between 2.17 and 2.77 m. The sign sits on the mast with a central sleeve.
+- **Removable and movable:** because it stands on the floor, the pylon stays in place when the modules roll apart and in every layout, and it does not turn with the table (the LED cable runs inside the mast — no slip ring). It can be lifted out completely, leaving the hub bore and the pivot spigot free.
+- In the app: **Logóoszlop** menu — inserted / removed, lighting on / off, sign height, and a view from about 10 m away at eye height. From straight above the sign turns see-through so the four sectors stay readable.
+- Free-standing use (without the table around it) needs a base plate sized by a tipping check.
 
 ## Model placement
 
@@ -27,13 +36,14 @@ Each model faces outward along its module's bisector. The bases were checked aga
 
 ## What you can do
 
-- **Összeállítva / Modulok szétválasztása / Egyedi modul** — joined circle, four separated podiums (with a separation slider for every intermediate state) or one isolated module. The modules roll on their casters (casters swivel into the direction of travel, wheels roll), the central hub is lifted out before separation and drops back in after reassembly.
+- **Összeállítva / Modulok szétválasztása / Egyedi modul** — joined circle, four separated podiums (with a separation slider for every intermediate state) or one isolated module. The modules roll on their casters (casters swivel into the direction of travel, wheels roll), the central hub is lifted and opened before separation and closes again after reassembly; the logo pylon stays in place.
 - **Elrendezések** — full circle, three-quarter circle, semicircle, two semicircular groups, four podiums, one module.
 - **Csatlakozások** — joints opened slightly, hardware highlighted, step-by-step legend.
 - **Szerkezet** — cutaway of one module: frame, honeycomb tabletop edge, cut cladding with its layers, casters, labels.
 - **Kézi forgatás** — turn the joined installation (drag, ±30° / 0° buttons).
 - **Makett levétele / vissza**, **Mind felemel** — model removal stays independent of the furniture and works in every configuration.
-- **Nézetek** — assembled, top view with the four sectors, separated modules, individual podium, caster detail, connection detail, construction, front, and one focus view per model. **Nézet visszaállítása** re-frames the current configuration.
+- **Logóoszlop** — insert / remove the logo pylon, switch the lightbox on / off, set the sign height, view it from ~10 m.
+- **Nézetek** — assembled, top view with the four sectors, separated modules, individual podium, caster detail, connection detail, construction, logo pylon from afar, front, and one focus view per model. **Nézet visszaállítása** re-frames the current configuration.
 
 ## Architectural approximations
 
@@ -63,7 +73,8 @@ The Vite `base` is `./`, so the build works under any sub-path. GitHub Pages ser
 src/
   models/      stadium.ts · church.ts · manor.ts · garage.ts — procedural building geometry (real metres, scaled to ~0.92 m)
   lib/         geo.ts · materials.ts · textures.ts · siteTextures.ts
-  scene/       Installation (modules, motion, hub, pivot) · furniture/parts.ts (module geometry, frame, hardware)
+  scene/       Installation (modules, motion, split hub) · Pylon (floor plate, brass mast, lit logo sign)
+               furniture/parts.ts (module geometry, frame, hardware)
                ModelSlot · CameraRig · TableRotator · Studio · layout
   ui/          Overlay — Hungarian interface: index, info card, furniture bar, dock, legends, about panel
 ```

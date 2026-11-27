@@ -94,6 +94,30 @@ export const CASTERS = [
 ]
 export const CASTER = { wheelR: 0.025, mountY: 0.078 }
 
+/**
+ * COLOR METAL logo pylon (conceptual). A thin satin-brass mast stands in a
+ * low steel floor plate at the centre of the stand — the same plate the joined
+ * table turns about — and passes through the split central hub. Its upper
+ * part telescopes (height set with a clamp collar) and carries a triangular
+ * lightbox with the backlit logo on all three faces. Because the mast stands
+ * on the floor, it stays in place when the modules roll apart; lifted out, it
+ * leaves the hub bore and the pivot spigot free.
+ */
+export const PYLON = {
+  baseR: 0.195, // floor plate fits inside the toe-kick void around the apex
+  baseH: 0.011,
+  lowerR: 0.016, // Ø 32 mm brass tube, floor → clamp collar
+  upperR: 0.0125, // Ø 25 mm telescopic inner tube
+  couplingY: 1.085, // screw coupling just above the hub (mast comes apart here)
+  clampY: 1.56, // height-adjustment clamp collar
+  hubBore: 0.019, // bore of the split central hub
+  sign: { side: 1.0, h: 0.32, cap: 0.014, round: 0.028 },
+  /** height of the sign's lower edge above the floor (m) */
+  signMin: 1.85,
+  signMax: 2.45,
+  signDefault: 2.15,
+}
+
 export const BASE_H = 0.035
 export const LIFT_HEIGHT = 0.36
 export const EXPLODE_HEIGHT = 0.22

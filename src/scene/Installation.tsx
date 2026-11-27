@@ -11,8 +11,11 @@
  *   │    ├─ swivel casters (3 with total-lock brake, 1 plain at the apex)
  *   │    ├─ joint hardware (alignment pins / bushings, cam latch / keeper)
  *   │    └─ architectural model on its removable base
- *   ├─ central locking hub (drops into the four apex notches)
- *   └─ floor pivot plate with spigot
+ *   └─ split central locking hub (drops into the four apex notches, closes
+ *      around the logo pylon's mast)
+ *
+ *  The floor pivot plate and the COLOR METAL logo pylon stand on the floor
+ *  (see Pylon.tsx): the joined table turns about them.
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Html } from '@react-three/drei'
@@ -21,7 +24,7 @@ import * as THREE from 'three'
 import { brushedTexture, logoTexture, noiseTexture, patinaTexture } from '../lib/textures'
 import { honeycombTexture } from '../lib/siteTextures'
 import { isJoined, moduleState, tableState, useStore, type Config, type Detail, type ModelId } from '../store'
-import { CASTER, CASTERS, MODULES, PARK_DISTANCE, SEPARATION, TABLE, moduleOf, type ModuleDef } from './layout'
+import { CASTER, CASTERS, MODULES, PARK_DISTANCE, PYLON, SEPARATION, TABLE, moduleOf, type ModuleDef } from './layout'
 import {
   buildBody,
   buildCutCladding,
@@ -378,6 +381,26 @@ const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 export function Installation({ renderModel }: { renderModel: (id: ModelId, index: number) => ReactNode }) {
   const root = useRef<THREE.Group>(null!)
   const hub = useRef<THREE.Group>(null!)
+  const hubHalves = useRef<(THREE.Group | null)[]>([])
+  const hubPlug = useRef<THREE.Mesh>(null!)
+  const hubGeo = useMemo(() => {
+    // one half (world z > 0) of the split hub ring; the other half is the same rotated by 180°
+    const R = TABLE.notch - 0.003
+    const s = new THREE.Shape()
+    s.absarc(0, 0, R, Math.PI, 2 * Math.PI, false)
+    s.absarc(0, 0, PYLON.hubBore, 2 * Math.PI, Math.PI, true)
+    const half = new THREE.ExtrudeGeometry(s, { depth: 0.024, bevelEnabled: false, curveSegments: 24 })
+    half.rotateX(-Math.PI / 2) // shape y → −z, extrusion → +y
+    half.translate(0, TABLE.height + 0.001 - 0.024, 0)
+    const ring = new THREE.RingGeometry(0.03, 0.033, 24, 1, Math.PI, Math.PI)
+    ring.rotateX(-Math.PI / 2)
+    ring.translate(0, TABLE.height + 0.0012, 0)
+    const plug = new THREE.CircleGeometry(PYLON.hubBore + 0.0005, 24)
+    plug.rotateX(-Math.PI / 2)
+    plug.translate(0, TABLE.height - 0.005, 0)
+    return { half, ring, plug }
+  }, [])
+  useEffect(() => () => Object.values(hubGeo).forEach((g) => g.dispose()), [hubGeo])
   const { mats, dispose } = useMemo(createFurnitureMaterials, [])
   useEffect(() => dispose, [dispose])
   const shadowTex = useMemo(quarterShadowTexture, [])
@@ -421,6 +444,7 @@ export function Installation({ renderModel }: { renderModel: (id: ModelId, index
     MODULES.map(() => ({ from: [0, 0] as [number, number], to: [0, 0] as [number, number], t0: 0, dur: 1, x: 0, z: 0 })),
   )
   const hubY = useRef(0)
+  const hubSplit = useRef(0)
   const lastAngle = useRef(0)
 
   useFrame((state, dtRaw) => {
@@ -456,8 +480,8 @@ export function Installation({ renderModel }: { renderModel: (id: ModelId, index
         m.from = [m.x, m.z]
         m.to = [tx, tz]
         m.dur = dist > 2.5 ? 1.4 + dist / 2.4 : 0.6 + dist / 0.55
-        // the central hub key comes out before joined modules can roll apart
-        m.t0 = now + (atRest && hubY.current < 0.02 && dist > 0.01 ? 0.5 : 0)
+        // the central hub comes out (lifted, then opened around the mast) before joined modules can roll apart
+        m.t0 = now + (atRest && hubY.current < 0.02 && dist > 0.01 ? 0.55 : 0)
       }
       const t = THREE.MathUtils.clamp((now - m.t0) / m.dur, 0, 1)
       const e = smoother(t)
@@ -495,42 +519,52 @@ export function Installation({ renderModel }: { renderModel: (id: ModelId, index
       }
     })
 
-    /* central locking hub: seated when joined, shown lifted in the connection view, removed otherwise */
+    /*
+     * split central locking hub: seated when joined; in the connection view lifted along the mast and
+     * slightly opened; otherwise lifted clear of the apex notches, then opened in two halves and removed
+     */
     const joined = isJoined(st) && motion.current.every((m) => Math.hypot(m.x, m.z) < 1e-3)
-    const hubTarget = joined ? 0 : st.detail === 'connections' ? 0.24 : 0.36
-    hubY.current = THREE.MathUtils.damp(hubY.current, hubTarget, 6, dt)
+    const conn = st.detail === 'connections'
+    const clear = 0.09 // the locating pins are free of the notches at this lift
+    let liftT: number
+    let splitT: number
+    if (joined) {
+      splitT = 0
+      liftT = hubSplit.current < 0.004 ? 0 : clear
+    } else {
+      liftT = conn ? 0.24 : clear
+      splitT = hubY.current > clear * 0.8 ? (conn ? 0.03 : 0.3) : 0
+    }
+    hubY.current = THREE.MathUtils.damp(hubY.current, liftT, 8, dt)
+    hubSplit.current = THREE.MathUtils.damp(hubSplit.current, splitT, 7, dt)
     hub.current.position.y = hubY.current
-    hub.current.visible = joined || st.detail === 'connections' || hubY.current < 0.3
+    hub.current.visible = hubSplit.current < 0.2
+    hubHalves.current.forEach((h, k) => h && (h.position.z = (k ? -1 : 1) * (hubSplit.current + 0.0006)))
+    hubPlug.current.visible = hubSplit.current < 0.002
 
     mats.hw.emissiveIntensity = st.detail === 'connections' ? 0.18 + 0.14 * Math.sin(now * 3.2) : 0
   })
 
   return (
     <group ref={root}>
-      {/* floor pivot plate with spigot: the joined installation turns about it */}
-      <mesh position={[0, 0.005, 0]} material={mats.plinth} receiveShadow>
-        <cylinderGeometry args={[0.16, 0.17, 0.01, 40]} />
-      </mesh>
-      <mesh position={[0, 0.045, 0]} material={mats.frame} castShadow>
-        <cylinderGeometry args={[0.022, 0.022, 0.07, 20]} />
-      </mesh>
-
-      {/* central locking hub (key): drops into the four apex notches */}
+      {/* split central locking hub: two half rings that drop into the four apex notches and close around the pylon mast */}
       <group ref={hub}>
-        <mesh position={[0, TABLE.height - 0.011, 0]} material={mats.hub} castShadow receiveShadow>
-          <cylinderGeometry args={[TABLE.notch - 0.003, TABLE.notch - 0.003, 0.024, 48]} />
-        </mesh>
-        <mesh position={[0, TABLE.height + 0.0012, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.reveal}>
-          <ringGeometry args={[0.03, 0.033, 48]} />
-        </mesh>
-        {[0, 1, 2, 3].map((k) => {
-          const a = (45 + 90 * k) * DEG
-          return (
-            <mesh key={k} position={[Math.sin(a) * 0.035, TABLE.height - 0.045, Math.cos(a) * 0.035]} material={mats.hw}>
-              <cylinderGeometry args={[0.006, 0.004, 0.05, 12]} />
-            </mesh>
-          )
-        })}
+        {/* bore bottom (dark) — the pylon mast passes through here */}
+        <mesh ref={hubPlug} geometry={hubGeo.plug} material={mats.reveal} />
+        {[0, 1].map((k) => (
+          <group key={k} ref={(g) => void (hubHalves.current[k] = g)} rotation={[0, k * Math.PI, 0]}>
+            <mesh geometry={hubGeo.half} material={mats.hub} castShadow receiveShadow />
+            <mesh geometry={hubGeo.ring} material={mats.reveal} />
+            {[45, -45].map((d) => {
+              const a = d * DEG
+              return (
+                <mesh key={d} position={[Math.sin(a) * 0.035, TABLE.height - 0.045, Math.cos(a) * 0.035]} material={mats.hw}>
+                  <cylinderGeometry args={[0.006, 0.004, 0.05, 12]} />
+                </mesh>
+              )
+            })}
+          </group>
+        ))}
       </group>
 
       {MODULES.map((def, i) => (
