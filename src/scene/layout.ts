@@ -109,13 +109,13 @@ export const PYLON = {
   lowerR: 0.016, // Ø 32 mm brass tube, floor → clamp collar
   upperR: 0.0125, // Ø 25 mm telescopic inner tube
   couplingY: 1.085, // screw coupling just above the hub (mast comes apart here)
-  clampY: 1.56, // height-adjustment clamp collar
+  clampY: 1.8, // height-adjustment clamp collar
   hubBore: 0.019, // bore of the split central hub
-  sign: { side: 1.0, h: 0.32, cap: 0.014, round: 0.028 },
-  /** height of the sign's lower edge above the floor (m) */
-  signMin: 1.85,
-  signMax: 2.45,
-  signDefault: 2.15,
+  sign: { side: 1.0, h: 0.36, cap: 0.014, round: 0.028 },
+  /** height of the sign's lower edge above the floor (m) — default top edge ≈ 3.0 m */
+  signMin: 2.05,
+  signMax: 2.95,
+  signDefault: 2.62,
 }
 
 export const BASE_H = 0.035

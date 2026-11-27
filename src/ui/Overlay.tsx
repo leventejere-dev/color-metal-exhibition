@@ -316,6 +316,7 @@ function PylonMenu() {
   const pylon = useStore((s) => s.pylon)
   const signHeight = useStore((s) => s.signHeight)
   const signLit = useStore((s) => s.signLit)
+  const signFinish = useStore((s) => s.signFinish)
   const st = useStore.getState()
   return (
     <Popup
@@ -338,6 +339,17 @@ function PylonMenu() {
               </button>
               <button className={pylon ? '' : 'on'} onClick={() => st.setPylon(false)} role="radio" aria-checked={!pylon}>
                 Kivéve
+              </button>
+            </div>
+          </div>
+          <div className={`menu-row ${pylon ? '' : 'off'}`}>
+            <span>Tábla</span>
+            <div className="seg small" role="radiogroup" aria-label="A logótábla felülete">
+              <button className={signFinish === 'white' ? 'on' : ''} disabled={!pylon} onClick={() => st.setSignFinish('white')} role="radio" aria-checked={signFinish === 'white'}>
+                Fehér
+              </button>
+              <button className={signFinish === 'brass' ? 'on' : ''} disabled={!pylon} onClick={() => st.setSignFinish('brass')} role="radio" aria-checked={signFinish === 'brass'}>
+                Sárgaréz
               </button>
             </div>
           </div>
@@ -378,8 +390,9 @@ function PylonMenu() {
             Nézet messziről (≈ 10 m)
           </button>
           <p className="menu-note">
-            Vékony sárgaréz rúd a padlón álló talplemezben, az asztal közepén, az osztott agyon át. A háromoldalú, belülről világító tábla
+            Vékony sárgaréz rúd a padlón álló talplemezben, az asztal közepén, az osztott agyon át. A háromoldalú, világító tábla
             teleszkóposan állítható, és szétgurított moduloknál is a helyén marad. Egyben kiemelhető.
+            {signFinish === 'white' ? ' Fehér opál akril, belülről egyenletesen világít.' : ' Szálcsiszolt sárgaréz, a fekete betűk mögül dereng a fény.'}
           </p>
         </>
       )}
@@ -679,8 +692,9 @@ function About() {
                 <div className="kicker">COLOR METAL logóoszlop</div>
                 <ul>
                   <li>
-                    Cél: a stand messziről is felismerhető legyen. A háromszög alakú, belülről LED-del világító tábla mindhárom oldalán ott a COLOR METAL
-                    logó, így minden irányból olvasható.
+                    Cél: a stand messziről is felismerhető legyen. A háromszög alakú, LED-del világító tábla mindhárom oldalán ott a COLOR METAL logó,
+                    így minden irányból olvasható. Felülete fehér opál akril (belülről egyenletesen világít) vagy szálcsiszolt sárgaréz fekete,
+                    hátulról megvilágított betűkkel.
                   </li>
                   <li>
                     Rögzítés: a vékony sárgaréz rúd a padlón álló acél talplemez hüvelyébe ül, és az asztal közepén, az osztott központi agyon halad át.

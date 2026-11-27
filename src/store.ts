@@ -7,6 +7,7 @@ export type Mode = 'orbit' | 'rotate'
 export type Config = 'assembled' | 'separated' | 'single' | 'semi' | 'threeQuarter' | 'pairs'
 /** Inspection overlays: connection hardware (joints opened slightly) or a construction cutaway. */
 export type Detail = 'none' | 'connections' | 'construction'
+export type SignFinish = 'white' | 'brass'
 export type ViewPreset =
   | 'overview'
   | 'top'
@@ -115,6 +116,8 @@ interface State {
   pylon: boolean
   signHeight: number
   signLit: boolean
+  /** sign faces: white opal lightbox or brushed brass with halo-lit black letters */
+  signFinish: SignFinish
   setReady: () => void
   setMode: (m: Mode) => void
   select: (id: ModelId | null) => void
@@ -134,6 +137,7 @@ interface State {
   setPylon: (v: boolean) => void
   setSignHeight: (v: number) => void
   setSignLit: (v: boolean) => void
+  setSignFinish: (f: SignFinish) => void
 }
 
 export const useStore = create<State>((set) => ({
@@ -154,6 +158,7 @@ export const useStore = create<State>((set) => ({
   pylon: true,
   signHeight: PYLON.signDefault,
   signLit: true,
+  signFinish: 'white',
   setReady: () => set({ ready: true }),
   setMode: (mode) => set({ mode }),
   select: (selected) => set({ selected }),
@@ -174,6 +179,7 @@ export const useStore = create<State>((set) => ({
   setPylon: (pylon) => set({ pylon }),
   setSignHeight: (signHeight) => set({ signHeight: Math.min(PYLON.signMax, Math.max(PYLON.signMin, signHeight)) }),
   setSignLit: (signLit) => set({ signLit }),
+  setSignFinish: (signFinish) => set({ signFinish }),
 }))
 
 /** True when the four modules are joined (central hub in place, rotation possible). */
