@@ -10,7 +10,8 @@
  *           └─ clamp collar     ── telescopic height adjustment
  *               └─ upper mast Ø 25 mm
  *                   └─ triangular lightbox (brass caps; white opal faces with the brand-colour
- *                      logo, or brushed brass faces with halo-lit black letters; LED line)
+ *                      logo, brushed brass faces with halo-lit black letters, or black faces
+ *                      with the backlit logo; LED line)
  *
  * The pylon stands on the floor, not on the furniture: it does not turn with
  * the table (no slip ring needed for the LED cable inside the mast) and it
@@ -66,6 +67,8 @@ function createPylonMaterials() {
     lidWhite: new THREE.MeshStandardMaterial({ color: '#e7e3dc', metalness: 0.05, roughness: 0.5 }),
     // brushed brass face (as the brass facets of the table) with halo-lit letters
     faceBrass: new THREE.MeshPhysicalMaterial({ color: '#cdb06a', metalness: 1, roughness: 0.3, roughnessMap: brushedH, envMapIntensity: 1.15 }),
+    // black satin face with the logo backlit through it
+    faceBlack: new THREE.MeshPhysicalMaterial({ color: '#1b1c1e', metalness: 0.25, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
     logo: new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.25, roughness: 0.35, metalness: 0.1, emissive: '#ffffff', depthWrite: false }),
     halo: new THREE.MeshBasicMaterial({ color: '#ffe6bd', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }),
     led: new THREE.MeshStandardMaterial({ color: '#fff1d6', emissive: '#ffd79a', emissiveIntensity: 1.4, roughness: 0.4 }),
@@ -91,7 +94,7 @@ const smooth = (a: number, b: number, x: number) => {
 export function Pylon() {
   const { mats, dispose } = useMemo(createPylonMaterials, [])
   useEffect(() => dispose, [dispose])
-  const [logo, setLogo] = useState<{ brand: THREE.Texture; black: THREE.Texture; aspect: number; haloScale: [number, number] } | null>(null)
+  const [logo, setLogo] = useState<{ brand: THREE.Texture; black: THREE.Texture; glow: THREE.Texture; aspect: number; haloScale: [number, number] } | null>(null)
   const finish = useStore((st) => st.signFinish)
 
   useEffect(() => {
@@ -99,6 +102,10 @@ export function Pylon() {
     const made: THREE.Texture[] = []
     const url = `${import.meta.env.BASE_URL}color-metal-logo.svg`
     const tagline = 'PARTNER IN ENGINEERING'
+    // brighter copy of the brand colours for the backlit logo on the black face
+    const glowUrl = fetch(url)
+      .then((r) => r.text())
+      .then((svg) => URL.createObjectURL(new Blob([svg.replace(/#c1a163/g, '#ffcf85').replace(/#939598/g, '#f3f1ec')], { type: 'image/svg+xml' })))
     Promise.all([
       // brand colours (gold COLOR, grey METAL) printed on the white opal face
       logoTexture(url, { tagline, taglineColor: '#8f8c86' }),
@@ -106,8 +113,9 @@ export function Pylon() {
       logoTexture(url, { tagline, taglineColor: '#161616', tint: '#161616' }),
       // light source for the halo behind the black letters
       logoTexture(url, { tagline, taglineColor: '#ffffff', tint: '#ffffff' }),
+      glowUrl.then((u) => logoTexture(u, { tagline, taglineColor: '#f3f1ec' }).finally(() => URL.revokeObjectURL(u))),
     ])
-      .then(([brand, black, light]) => {
+      .then(([brand, black, light, glow]) => {
         // halo-lit letters: a blurred copy of the letters, added behind them
         const src = light.texture.image as HTMLCanvasElement
         const m = 70
@@ -120,11 +128,11 @@ export function Pylon() {
         const halo = new THREE.CanvasTexture(c)
         halo.colorSpace = THREE.SRGBColorSpace
         light.texture.dispose()
-        made.push(brand.texture, black.texture, halo)
+        made.push(brand.texture, black.texture, glow.texture, halo)
         if (!alive) return
         mats.halo.map = halo
         mats.halo.needsUpdate = true
-        setLogo({ brand: brand.texture, black: black.texture, aspect: brand.aspect, haloScale: [c.width / src.width, c.height / src.height] })
+        setLogo({ brand: brand.texture, black: black.texture, glow: glow.texture, aspect: brand.aspect, haloScale: [c.width / src.width, c.height / src.height] })
       })
       .catch((e) => console.warn('pylon logo', e))
     return () => {
@@ -136,10 +144,9 @@ export function Pylon() {
   // logo artwork per finish
   useEffect(() => {
     if (!logo) return
-    const white = finish === 'white'
-    mats.logo.map = white ? logo.brand : logo.black
-    // the printed brand colours shine through when the box is lit
-    mats.logo.emissiveMap = white ? logo.brand : null
+    // white: printed brand colours shine through · brass: solid black letters · black: brand colours, backlit
+    mats.logo.map = finish === 'brass' ? logo.black : logo.brand
+    mats.logo.emissiveMap = finish === 'white' ? logo.brand : finish === 'black' ? logo.glow : null
     mats.logo.needsUpdate = true
   }, [finish, logo, mats])
 
@@ -190,7 +197,7 @@ export function Pylon() {
     for (const m of all) {
       if (m === mats.plate || m === mats.spigot) continue
       if (m === mats.halo) {
-        m.opacity = (finishRef.current === 'brass' ? 0.85 : 0) * a.lit * fade
+        m.opacity = (finishRef.current === 'brass' ? 0.85 : finishRef.current === 'black' ? 0.45 : 0) * a.lit * fade
         continue
       }
       if (m !== mats.logo && m.transparent !== transparent) {
@@ -205,15 +212,18 @@ export function Pylon() {
     upper.current.position.y = PYLON.clampY
     upper.current.scale.y = a.y - PYLON.clampY + 0.04
 
-    const white = finishRef.current === 'white'
+    const f = finishRef.current
     mats.faceWhite.emissiveIntensity = 0.42 * a.lit
-    mats.logo.emissiveIntensity = white ? 0.32 * a.lit : 0
+    mats.logo.emissiveIntensity = (f === 'white' ? 0.32 : f === 'black' ? 1.25 : 0) * a.lit
+    // unlit, the opal letters on the black face look a little duller than the printed brand colours
+    mats.logo.color.setScalar(f === 'black' ? 0.72 + 0.28 * a.lit : 1)
     mats.led.emissiveIntensity = 1.6 * a.lit
     mats.led.color.setScalar(0.35 + 0.65 * a.lit)
   })
 
   const logoW = sign.side * 0.84
-  const white = finish === 'white'
+  const faceMat = finish === 'white' ? mats.faceWhite : finish === 'black' ? mats.faceBlack : mats.faceBrass
+  const lidMat = finish === 'white' ? mats.lidWhite : faceMat
   const logoH = logo ? logoW / logo.aspect : 0.14
 
   return (
@@ -259,10 +269,10 @@ export function Pylon() {
           <mesh position={[0, -0.018, 0]} material={mats.collar}>
             <cylinderGeometry args={[0.02, 0.022, 0.036, 28]} />
           </mesh>
-          <mesh geometry={geo.body} material={white ? mats.faceWhite : mats.faceBrass} />
+          <mesh geometry={geo.body} material={faceMat} />
           <mesh geometry={geo.capLow} material={mats.cap} />
           <mesh geometry={geo.capTop} material={mats.cap} />
-          <mesh geometry={geo.lid} material={white ? mats.lidWhite : mats.faceBrass} />
+          <mesh geometry={geo.lid} material={lidMat} />
           {/* finial */}
           <mesh position={[0, sign.h + 0.008, 0]} material={mats.brass}>
             <cylinderGeometry args={[0.018, 0.024, 0.016, 28]} />
@@ -277,7 +287,7 @@ export function Pylon() {
                     <mesh position={[0, sign.h / 2 + 0.004, 0.0016]} material={mats.logo} renderOrder={2}>
                       <planeGeometry args={[logoW, logoH]} />
                     </mesh>
-                    {/* halo behind the letters (brass finish) */}
+                    {/* light bleed around the letters (brass and black finishes) */}
                     <mesh position={[0, sign.h / 2 + 0.004, 0.0009]} material={mats.halo} renderOrder={1}>
                       <planeGeometry args={[logoW * logo.haloScale[0], logoH * logo.haloScale[1]]} />
                     </mesh>

@@ -7,7 +7,7 @@ export type Mode = 'orbit' | 'rotate'
 export type Config = 'assembled' | 'separated' | 'single' | 'semi' | 'threeQuarter' | 'pairs'
 /** Inspection overlays: connection hardware (joints opened slightly) or a construction cutaway. */
 export type Detail = 'none' | 'connections' | 'construction'
-export type SignFinish = 'white' | 'brass'
+export type SignFinish = 'white' | 'brass' | 'black'
 export type ViewPreset =
   | 'overview'
   | 'top'
@@ -116,7 +116,7 @@ interface State {
   pylon: boolean
   signHeight: number
   signLit: boolean
-  /** sign faces: white opal lightbox or brushed brass with halo-lit black letters */
+  /** sign faces: white opal lightbox, brushed brass with halo-lit black letters, or black with backlit logo */
   signFinish: SignFinish
   setReady: () => void
   setMode: (m: Mode) => void

@@ -351,6 +351,9 @@ function PylonMenu() {
               <button className={signFinish === 'brass' ? 'on' : ''} disabled={!pylon} onClick={() => st.setSignFinish('brass')} role="radio" aria-checked={signFinish === 'brass'}>
                 Sárgaréz
               </button>
+              <button className={signFinish === 'black' ? 'on' : ''} disabled={!pylon} onClick={() => st.setSignFinish('black')} role="radio" aria-checked={signFinish === 'black'}>
+                Fekete
+              </button>
             </div>
           </div>
           <div className={`menu-row ${pylon ? '' : 'off'}`}>
@@ -392,7 +395,11 @@ function PylonMenu() {
           <p className="menu-note">
             Vékony sárgaréz rúd a padlón álló talplemezben, az asztal közepén, az osztott agyon át. A háromoldalú, világító tábla
             teleszkóposan állítható, és szétgurított moduloknál is a helyén marad. Egyben kiemelhető.
-            {signFinish === 'white' ? ' Fehér opál akril, belülről egyenletesen világít.' : ' Szálcsiszolt sárgaréz, a fekete betűk mögül dereng a fény.'}
+            {signFinish === 'white'
+              ? ' Fehér opál akril, belülről egyenletesen világít.'
+              : signFinish === 'brass'
+                ? ' Szálcsiszolt sárgaréz, a fekete betűk mögül dereng a fény.'
+                : ' Fekete lap, a logó belülről világít.'}
           </p>
         </>
       )}
@@ -693,8 +700,8 @@ function About() {
                 <ul>
                   <li>
                     Cél: a stand messziről is felismerhető legyen. A háromszög alakú, LED-del világító tábla mindhárom oldalán ott a COLOR METAL logó,
-                    így minden irányból olvasható. Felülete fehér opál akril (belülről egyenletesen világít) vagy szálcsiszolt sárgaréz fekete,
-                    hátulról megvilágított betűkkel.
+                    így minden irányból olvasható. Felülete választható: fehér opál akril (belülről egyenletesen világít), szálcsiszolt sárgaréz fekete,
+                    hátulról megvilágított betűkkel, vagy fekete lap belülről világító logóval.
                   </li>
                   <li>
                     Rögzítés: a vékony sárgaréz rúd a padlón álló acél talplemez hüvelyébe ül, és az asztal közepén, az osztott központi agyon halad át.

@@ -23,11 +23,11 @@ The previous single-table version is preserved as the git tag **`v1-approved`**.
 
 ## COLOR METAL logo pylon
 
-So the stand can be identified from across the hall, a thin satin-brass mast at the centre carries a **triangular lit sign with the COLOR METAL logo on all three faces** (1.0 × 0.36 m per face, brass caps, LED light line). Two finishes: **white opal acrylic** lit evenly from inside with the logo in the brand colours (default), or **brushed brass** with halo-lit black letters (brand book: black on gold).
+So the stand can be identified from across the hall, a thin satin-brass mast at the centre carries a **triangular lit sign with the COLOR METAL logo on all three faces** (1.0 × 0.36 m per face, brass caps, LED light line). Three finishes: **white opal acrylic** lit evenly from inside with the logo in the brand colours (default), **brushed brass** with halo-lit black letters (brand book: black on gold), or **black** with the logo backlit in the brand colours.
 
 - **Mounting:** the Ø 32 mm brass mast stands in a socket on the low steel floor plate at the centre — the plate the joined table turns about — and passes through the **split central hub** (two half rings that close around it). A screw coupling just above the hub lets the mast come apart; a clamp collar higher up sets the height of the Ø 25 mm telescopic upper tube, so the sign's top edge can be set between 2.41 and 3.31 m (default ≈ 3.0 m). The sign sits on the mast with a central sleeve.
 - **Removable and movable:** because it stands on the floor, the pylon stays in place when the modules roll apart and in every layout, and it does not turn with the table (the LED cable runs inside the mast — no slip ring). It can be lifted out completely, leaving the hub bore and the pivot spigot free.
-- In the app: **Logóoszlop** menu — inserted / removed, white / brass sign, lighting on / off, sign height, and a view from about 10 m away at eye height. From straight above the sign turns see-through so the four sectors stay readable.
+- In the app: **Logóoszlop** menu — inserted / removed, white / brass / black sign, lighting on / off, sign height, and a view from about 10 m away at eye height. From straight above the sign turns see-through so the four sectors stay readable.
 - Free-standing use (without the table around it) needs a base plate sized by a tipping check.
 
 ## Model placement
@@ -42,7 +42,7 @@ Each model faces outward along its module's bisector. The bases were checked aga
 - **Szerkezet** — cutaway of one module: frame, honeycomb tabletop edge, cut cladding with its layers, casters, labels.
 - **Kézi forgatás** — turn the joined installation (drag, ±30° / 0° buttons).
 - **Makett levétele / vissza**, **Mind felemel** — model removal stays independent of the furniture and works in every configuration.
-- **Logóoszlop** — insert / remove the logo pylon, white or brass sign, switch the lighting on / off, set the sign height, view it from ~10 m.
+- **Logóoszlop** — insert / remove the logo pylon, white, brass or black sign, switch the lighting on / off, set the sign height, view it from ~10 m.
 - **Nézetek** — assembled, top view with the four sectors, separated modules, individual podium, caster detail, connection detail, construction, logo pylon from afar, front, and one focus view per model. **Nézet visszaállítása** re-frames the current configuration.
 
 ## Architectural approximations
